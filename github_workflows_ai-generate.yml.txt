@@ -1,0 +1,45 @@
+# GitHub Actions: generate an index.html via OpenAI and open a PR for review
+name: AI Generate Pages (open PR)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * *' # daily at 06:00 UTC (adjust or remove if you don't want schedule)
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  generate-and-pr:
+    runs-on: ubuntu-latest
+    env:
+      TARGET_PATH: docs/index.html
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Use Node.js 18
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Run AI generator
+        run: node scripts/generate-index.js
+
+      - name: Create Pull Request with AI changes
+        # peter-evans/create-pull-request will commit workspace changes and open/update a PR
+        uses: peter-evans/create-pull-request@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "chore: AI-generated docs/index.html"
+          branch: "ai/auto-index"
+          title: "AI: Generate/Update docs/index.html"
+          body: |
+            This PR was created automatically by a GitHub Action that used OpenAI to generate a lightweight landing page for this repo.
+            Please review the HTML and merge when ready.
+          labels: "ai-generated, automated"
+          # If no changes are found this action will not create a PR

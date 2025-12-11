@@ -1,0 +1,10 @@
+{
+  "name": "ai-pages-generator",
+  "version": "0.1.0",
+  "description": "Example helper for generating a GitHub Pages index via OpenAI in Actions",
+  "main": "scripts/generate-index.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}
